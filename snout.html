@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snout &amp; Co. — Personalised pet gifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, cheeky, confident; a gift shop that loves your dog as much as you do.
+   IDEA: a spinning showroom turntable; every product on it already wears YOUR pet's name and face.
+   PICTURE: a 3D carousel ring of five made-to-order products, live-personalised as you type or upload a photo.
+   COLOUR and TYPE: cobalt ground, white ink, butter-yellow accent; Syne for display, DM Sans for text.
+   LAYOUT: personaliser left, turntable right; then how it works, the full range, delivery, footer. */
+:root{color-scheme:dark;--bg:#1530c4;--deep:#0f238f;--ink:#ffffff;--mute:#c9d2ff;--acc:#ffd84d;--card:#2140d6;--line:#3b58e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:100;background:var(--acc);color:#111;padding:10px 14px;border-radius:8px}
+h1,h2,h3{font-family:Syne,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px Syne,sans-serif}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:24px;flex-wrap:wrap;font-weight:500}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
+.bag{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#141414;font-weight:700;display:flex;align-items:center;gap:8px}
+.bag:active,.btn:active,.chip:active{transform:scale(.97)}
+
+.hero{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,4.8vw,62px);font-weight:800}
+.hero h1 span{color:var(--acc)}
+.lead{color:var(--mute);font-size:18px;max-width:46ch;margin:16px 0 24px}
+.panel{background:var(--deep);border-radius:24px;padding:22px;display:grid;gap:16px}
+.field label,.field .lab{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.field small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#0b1b72;color:var(--ink);padding:0 16px;font-size:16px}
+input[type=text]:focus{border-color:var(--acc);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff6}
+.upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.upload label.btn{display:inline-flex;align-items:center}
+#photo{position:absolute;left:-9999px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#141414;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+
+/* turntable */
+.stage{position:relative;height:min(660px,76vw);min-height:460px;perspective:1300px;overflow:hidden;border-radius:28px;background:radial-gradient(70% 60% at 50% 40%,#2a48e0,#1530c4 70%)}
+.ring{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
+.item{position:absolute;width:260px;height:330px;left:-130px;top:-165px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s,filter .6s;cursor:pointer}
+.item .face{width:100%;height:100%;border-radius:22px;background:linear-gradient(160deg,#fff,#e9edff);box-shadow:0 30px 40px -20px #000a;display:grid;place-items:center;padding:18px;backface-visibility:hidden}
+.item svg{width:100%;height:100%}
+.item.far{filter:brightness(.6) saturate(.7)}
+.plinth{position:absolute;left:50%;bottom:4%;width:78%;height:80px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#0a1660,#0a166000);}
+.plinth::after{content:"";position:absolute;inset:18px 10%;border-radius:50%;border:2px solid #ffffff22}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center}
+.ctrl p{margin:0;min-width:180px;text-align:center;font-weight:700}
+.ctrl p small{display:block;font-weight:400;color:var(--mute)}
+
+.band{padding:clamp(48px,7vw,96px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(32px,4vw,48px);font-weight:800;margin-bottom:12px}
+.sub{color:var(--mute);max-width:60ch;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.steps div{background:var(--deep);border-radius:20px;padding:22px}
+.steps b{display:block;font:700 22px Syne,sans-serif;margin:10px 0 4px}
+.steps p{margin:0;color:var(--mute)}
+.steps svg{width:36px;height:36px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.alt{background:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-top:32px}
+.card{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{aspect-ratio:1;background:linear-gradient(160deg,#fff,#e9edff);padding:20px}
+.card .pic svg{width:100%;height:100%}
+.card .txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:20px}
+.card p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.price{font:700 20px Syne,sans-serif;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;align-self:flex-start;background:var(--acc);color:#141414;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.facts div{border-top:2px solid var(--acc);padding-top:14px}
+.facts b{font:800 30px Syne,sans-serif;display:block}
+.facts p{margin:0;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--acc);color:#141414;font-weight:700;padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
+footer{padding:32px max(4vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+@media(max-width:900px){
+  nav{display:none}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .stage{order:-1;height:470px;min-height:0}
+  .item{width:190px;height:240px;left:-95px;top:-120px}
+  .logo{font-size:18px}.logo svg{width:28px;height:28px}
+  .bag{padding:0 14px}
+  .steps,.facts{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}.plinth{display:none}.stage.nogl #ring{display:block!important}.stage.nogl .plinth{display:block}.ctrl{z-index:3}
+.ctrl p{background:#1530c4cc;border-radius:999px;padding:4px 14px}@media(max-width:900px){.bar{flex-wrap:nowrap;gap:8px}.logo{font-size:17px}.bag{padding:0 12px}}
+</style>
+<style>
+/* shop kit: shared pages */
+.kpage{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) clamp(48px,6vw,88px);min-height:60svh}
+.kpage[hidden]{display:none}
+.kpage h1{font-family:var(--fd);font-size:clamp(34px,4.4vw,56px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:var(--fdw,600)}
+.kpage h2{font-family:var(--fd);font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:32px 0 10px;font-weight:var(--fdw,600)}
+.kpage h1:focus{outline:none}
+.kpage p,.kpage li{max-width:68ch}
+.kmute{color:var(--mute)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.crumbs a{color:var(--mute)}
+.kbtn{min-height:48px;padding:0 24px;border-radius:var(--rb,999px);border:1px solid var(--bb,var(--ink));background:var(--bbg,var(--ink));color:var(--bink,var(--bg));font:600 15px var(--fb,inherit);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .2s}
+.kbtn:active{transform:scale(.97)}
+.kbtn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.kbtn[disabled]{opacity:.45;cursor:not-allowed}
+.kfield{display:grid;gap:6px;margin-bottom:16px}
+.kfield label{font-weight:600;font-size:15px}
+.kfield .req{color:var(--err,var(--acc))}
+.kfield input,.kfield textarea,.kfield select{min-height:48px;border-radius:var(--ri,12px);border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;font:16px var(--fb,inherit);width:100%}
+.kfield textarea{min-height:130px;resize:vertical}
+.kfield input:focus,.kfield textarea:focus,.kfield select:focus{border-color:var(--ink);outline:2px solid var(--acc);outline-offset:1px}
+.kfield small{color:var(--mute);font-size:13px}
+.kfield .kerr{color:var(--err,#c0392b);font-size:14px;font-weight:500}
+.kfield [aria-invalid=true]{border-color:var(--err,#c0392b)}
+.ksum{border:2px solid var(--err,#c0392b);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.ksum:focus{outline:2px solid var(--acc)}
+.ksum ul{margin:6px 0 0;padding-left:18px}
+.kok{border:1px solid var(--line);border-left:0;border-radius:12px;padding:16px;background:var(--card)}
+form.kform{display:block;max-width:560px;margin:0}
+.kpage input,.kpage select,.kpage textarea,.kfoot input{border-radius:var(--ri,12px)}
+.ktwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+/* shop grid */
+.ktools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 24px}
+.ktools .kfield{margin:0;flex:1 1 220px}
+.kchips{display:flex;flex-wrap:wrap;gap:8px}
+.kchip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px var(--fb,inherit);cursor:pointer}
+.kchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:var(--rc,18px);overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:border-color .2s}
+.kcard:hover{border-color:var(--ink)}
+.kcard .kpic{aspect-ratio:1;display:grid;place-items:center;padding:18px;background:var(--pic,var(--card))}
+.kcard .kpic svg{width:100%;height:100%}
+.kcard .ktx{padding:14px 16px 18px;display:grid;gap:4px}
+.kcard b{font-family:var(--fd);font-size:19px;line-height:1.2;font-weight:var(--fdw,600)}
+.kcard .kp{font-variant-numeric:tabular-nums;font-weight:600}
+.kbadge{justify-self:start;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--acc-ink,#111)}
+.kempty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center}
+/* product */
+.kprod{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.kgal{background:var(--pic,var(--card));border:1px solid var(--line);border-radius:var(--rc,18px);aspect-ratio:1;display:grid;place-items:center;padding:clamp(18px,4vw,48px);position:sticky;top:90px}
+.kgal svg{width:100%;height:100%}
+.kprice{font:600 28px var(--fd);font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.kopt{margin:18px 0}
+.kopt .kl{font-weight:600;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
+.kopt .kl span{font-weight:400;color:var(--mute)}
+.ksw{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.ksw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.kqty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.kqty button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:50%}
+.kqty span{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.kbuy{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.kacc{margin-top:22px;border-top:1px solid var(--line)}
+.kacc details{border-bottom:1px solid var(--line)}
+.kacc summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}
+.kacc summary::-webkit-details-marker{display:none}
+.kacc summary::after{content:"+";font-size:22px;font-weight:400}
+.kacc details[open] summary::after{content:"−"}
+.kacc .kin{padding:0 0 16px;color:var(--mute)}
+.kacc table{border-collapse:collapse;width:100%;font-size:14px;color:var(--ink)}
+.kacc td,.kacc th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.ktrust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.ktrust div{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.ktrust svg{flex:none;width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* reviews */
+.krev{margin-top:56px;border-top:1px solid var(--line);padding-top:8px}
+.kstars{display:inline-flex;gap:2px;vertical-align:middle}
+.kstars svg{width:18px;height:18px}
+.kstarpick{display:flex;gap:6px}
+.kstarpick button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.kstarpick button[aria-pressed=true]{border-color:var(--ink)}
+.kstarpick svg{width:24px;height:24px}
+.krlist{display:grid;gap:14px;margin:18px 0}
+.krlist article{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.krlist article p{margin:6px 0 0}
+/* cart */
+.kline{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}
+.kline .kpic{aspect-ratio:1;background:var(--pic,var(--card));border-radius:12px;padding:8px}
+.kline .kpic svg{width:100%;height:100%}
+.kline b{font-family:var(--fd);font-size:18px;font-weight:var(--fdw,600)}
+.kline .kmeta{font-size:14px;color:var(--mute)}
+.krm{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font:inherit}
+.ktot{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card);position:sticky;top:90px}
+.ktot div{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}
+.ktot .big{font-weight:700;font-size:20px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.kbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.kbar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.kundo{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--card)}
+/* info pages */
+.kfaq details{border-bottom:1px solid var(--line)}
+.kfaq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:600;font-size:17px;list-style:none}
+.kfaq summary::-webkit-details-marker{display:none}
+.kfaq summary::after{content:"+";font-size:24px;font-weight:400}
+.kfaq details[open] summary::after{content:"−"}
+.kfaq .kin{padding:0 0 18px;color:var(--mute)}
+.ktable{border-collapse:collapse;width:100%;max-width:760px;margin:12px 0}
+.ktable th,.ktable td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left}
+.ktable td:last-child,.ktable th:last-child{text-align:right;white-space:nowrap}
+.kscroll{overflow-x:auto}
+.knote{font-size:13px;color:var(--mute);margin-top:18px}
+/* footer */
+.kfoot{border-top:1px solid var(--line);padding:clamp(36px,5vw,64px) max(4vw,16px) 28px}
+.kfoot .kcols{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px}
+.kfoot h3{font:600 15px var(--fb,inherit);margin:0 0 10px}
+.kfoot ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.kfoot a{color:var(--mute);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.kfoot a:hover{color:var(--ink)}
+.kfoot .kfine{max-width:1240px;margin:28px auto 0;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.kpay{display:flex;gap:6px;flex-wrap:wrap}
+.kpay span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px}
+#ktoast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--bg);font-weight:600;padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:90;max-width:calc(100% - 32px);text-align:center}
+#ktoast.on{opacity:1}
+.kmenu{display:none}
+@media(max-width:900px){
+ .ktwo,.kprod{grid-template-columns:minmax(0,1fr)}
+ .kgal,.ktot{position:static}
+ .kfoot .kcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kline{grid-template-columns:80px minmax(0,1fr)}
+ .kline .kend{grid-column:2}
+ .ktrust{grid-template-columns:minmax(0,1fr)}
+ .kmenu{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+ .knav{display:none!important}
+ .knav.open{display:flex!important;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0!important;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px) 16px}
+ .knav.open a{min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){.kbtn,.kbar i,#ktoast{transition:none}}
+
+:root{--fd:Syne,sans-serif;--fdw:800;--fb:'DM Sans',sans-serif;--card:#1c38d0;--pic:linear-gradient(160deg,#fff,#e9edff);--acc-ink:#141414;--err:#ffd0c4;--bbg:#ffd84d;--bink:#141414;--bb:#ffd84d;--rc:22px}
+.kpage a{color:var(--ink)}.kpage .kbtn{color:var(--bink)}.kpage .kbtn.ghost{color:var(--ink);border-color:var(--ink)}.kchip[aria-pressed=true]{background:#fff;color:#1530c4}.kfield input,.kfield select,.kfield textarea{background:#0b1b72}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="logo" href="#top" aria-label="Snout and Co. home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffd84d"/><use href="#dog" x="7" y="7" width="26" height="26" style="color:#1530c4"/></svg>Snout &amp; Co.</a>
+  <nav aria-label="Main" id="knav"></nav>
+  <button class="bag" id="bag" aria-label="Bag, 0 items"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Bag <span id="count">0</span></button>
+</div></header>
+
+<main id="main"><div id="khome">
+<section class="hero" id="top">
+  <div>
+    <h1>Gifts with <span>their</span> face on it.</h1>
+    <p class="lead">Blankets, hoodies, mugs, prints and puzzles made to order with your pet's name and portrait. Type a name below and watch every piece change.</p>
+    <div class="panel">
+      <div class="field"><label for="pet">Your pet's name</label><input type="text" id="pet" value="Biscuit" maxlength="14" autocomplete="off"><small>Up to 14 letters. This is printed or embroidered exactly as typed.</small></div>
+      <div class="field"><span class="lab" id="kindl">Portrait style</span><div class="chips" role="group" aria-labelledby="kindl" id="kinds"></div></div>
+      <div class="field"><span class="lab" id="coll">Colour</span><div class="chips" role="group" aria-labelledby="coll" id="cols"></div></div>
+      <div class="field upload"><input type="file" id="photo" accept="image/*"><label for="photo" class="btn ghost">Preview with a photo</label><small id="photonote">Optional. Stays on your device; nothing is uploaded.</small></div>
+    </div>
+  </div>
+  <div class="stage" aria-roledescription="carousel" aria-label="Personalised products">
+    <canvas id="gl" aria-label="3D preview of your personalised products. Use the arrows to turn the table."></canvas><div class="ring" id="ring" hidden></div>
+    <div class="plinth" aria-hidden="true"></div>
+    <div class="ctrl">
+      <button id="prev" aria-label="Previous product"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <p id="now" aria-live="polite"></p>
+      <button id="next" aria-label="Next product"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="how"><div class="wrap">
+  <h2>Three steps to the best gift they'll get</h2>
+  <p class="sub">Every piece is printed or embroidered just for you, so nothing sits in a warehouse and nothing goes to waste.</p>
+  <div class="steps">
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><b>Personalise</b><p>Add your pet's name, choose a portrait style and colour, or send us a photo after checkout.</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="10" rx="2"/><path d="M7 13v8h10v-8M9 17h6"/></svg><b>We make it</b><p>Printed or embroidered to order in 2–5 working days at our print partner.</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><b>Tracked delivery</b><p>Shipped from the closest production centre, in Europe or the US, with tracking.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="range"><div class="wrap">
+  <h2>The range</h2>
+  <p class="sub">Five pieces chosen from this year's best-selling print-on-demand categories.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band alt" id="gifting"><div class="wrap">
+  <h2>Made for gifting season</h2>
+  <p class="sub">Blankets and personalised gifts sell most from late autumn to December, so order early for Christmas.</p>
+  <div class="facts">
+    <div><b>2–5 days</b><p>to make each piece to order</p></div>
+    <div><b>EU + US</b><p>production centres, so parcels travel less</p></div>
+    <div><b>Free</b><p>remake if anything arrives damaged or misprinted</p></div>
+  </div>
+</div></section>
+</div><section class="kpage" id="kpages" hidden aria-live="polite"></section></main>
+
+<footer id="kfoot"></footer>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="dog" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 30Q14 22 12 44q-1 14 10 18"/><path d="M72 30Q86 22 88 44q1 14-10 18"/><path d="M28 30q22-14 44 0q10 10 8 28q-2 22-30 26q-28-4-30-26q-2-18 8-28z"/><circle cx="38" cy="48" r="3" fill="currentColor"/><circle cx="62" cy="48" r="3" fill="currentColor"/><path d="M44 62q6 5 12 0"/><path d="M46 58h8l-4 4z" fill="currentColor"/></g></symbol>
+  <symbol id="cat" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40L22 14l20 14q8-2 16 0l20-14-2 26q8 10 6 22q-4 24-32 26q-28-2-32-26q-2-12 6-22z"/><path d="M36 50q4-4 8 0M56 50q4-4 8 0"/><path d="M47 60h6l-3 3z" fill="currentColor"/><path d="M50 63q-3 5-8 4M50 63q3 5 8 4M30 60H14M30 66l-14 4M70 60h16M70 66l14 4"/></g></symbol>
+  <clipPath id="circ"><circle cx="50" cy="50" r="48"/></clipPath>
+</defs></svg>
+
+<script>
+{
+const COLS=[{n:'Cream',v:'#f3ece0',ink:'#1530c4'},{n:'Forest',v:'#1f4a3a',ink:'#ffd84d'},{n:'Blush',v:'#f2c5cf',ink:'#7a1f3a'},{n:'Charcoal',v:'#2b2b30',ink:'#ffffff'}];
+const KINDS=[{id:'dog',n:'Dog'},{id:'cat',n:'Cat'}];
+const P=[
+ {id:'blanket',n:'Sherpa portrait blanket',d:'Soft sherpa backing with your pet\'s portrait and name. The cosiest gift of the season.',price:59,tag:'Gift-season best seller'},
+ {id:'hoodie',n:'Embroidered name hoodie',d:'Oversized premium hoodie with their name and face embroidered on the chest.',price:55,tag:'Top margin'},
+ {id:'mug',n:'Portrait mug',d:'Glossy 11 oz ceramic mug, dishwasher safe, with a portrait on both sides.',price:19,tag:'Easy add-on'},
+ {id:'ornament',n:'Paw ornament',d:'A glossy metal ornament in the shape of a paw, with their portrait and name. The Christmas tree’s new favourite.',price:24,tag:'Christmas'},
+ {id:'puzzle',n:'Portrait jigsaw puzzle',d:'252 or 520 pieces with their portrait, in a gift box. A rare, low-competition gift.',price:39,tag:'Trending'}
+];
+let S={name:'Biscuit',kind:'dog',col:0,photo:null,i:0,cart:0};
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const face=(x,y,s,ink)=>S.photo
+ ?`<g transform="translate(${x} ${y}) scale(${s/100})"><image href="${S.photo}" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#circ)"/><circle cx="50" cy="50" r="48" fill="none" stroke="${ink}" stroke-width="3"/></g>`
+ :`<use href="#${S.kind}" x="${x}" y="${y}" width="${s}" height="${s}" style="color:${ink}"/>`;
+const name=(x,y,sz,ink,font)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="${font||'Syne'}" font-weight="800" font-size="${sz}" fill="${ink}">${esc(S.name||'Your pet')}</text>`;
+const art=id=>{const c=COLS[S.col];
+ if(id==='blanket')return `<svg viewBox="0 0 200 200" role="img" aria-label="Blanket with ${esc(S.name)}'s portrait"><path d="M30 26h140q8 0 8 8v112q-10 20-30 24q-20-10-40-2q-20 10-40 0q-20-8-38 2q-8-4-8-14V34q0-8 8-8z" fill="${c.v}"/><path d="M30 26h140q8 0 8 8v8H22v-8q0-8 8-8z" fill="#00000014"/>${face(60,48,80,c.ink)}${name(100,150,18,c.ink)}<path d="M22 150q20-8 40 0" stroke="#00000018" stroke-width="6" fill="none"/></svg>`;
+ if(id==='hoodie')return `<svg viewBox="0 0 200 200" role="img" aria-label="Hoodie embroidered with ${esc(S.name)}"><path d="M70 28q30-14 60 0l40 20 18 58-26 8-8-30v100H56V84l-8 30-26-8 18-58z" fill="${c.v}"/><path d="M78 28q22 24 44 0" fill="none" stroke="#00000022" stroke-width="5"/><path d="M84 32v22M116 32v22" stroke="#00000030" stroke-width="2"/><rect x="68" y="150" width="64" height="26" rx="6" fill="#00000012"/>${face(84,70,32,c.ink)}${name(100,122,12,c.ink)}</svg>`;
+ if(id==='mug')return `<svg viewBox="0 0 200 200" role="img" aria-label="Mug with ${esc(S.name)}'s portrait"><ellipse cx="94" cy="168" rx="60" ry="8" fill="#00000018"/><path d="M150 76q32 0 32 30t-32 30" fill="none" stroke="${c.v==='#f3ece0'?'#e6dccb':c.v}" stroke-width="12"/><path d="M38 50h112v108q0 10-10 10H48q-10 0-10-10z" fill="#ffffff"/><ellipse cx="94" cy="50" rx="56" ry="9" fill="${c.v}"/><rect x="38" y="50" width="112" height="118" fill="url(#mshine)"/><defs><linearGradient id="mshine" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient></defs>${face(64,68,60,'#1530c4')}${name(94,150,14,'#1530c4')}</svg>`;
+ if(id==='ornament')return `<svg viewBox="0 0 200 200" role="img" aria-label="Paw ornament with ${esc(S.name)}'s portrait"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#e7cf8a"/><stop offset="1" stop-color="#b8974a"/></linearGradient></defs><path d="M100 4v34" stroke="#b3122a" stroke-width="4"/><path d="M100 10q-14-12-22 0q8 10 22 0q14 10 22 0q-8-12-22 0z" fill="#b3122a"/><g fill="url(#og)" stroke="#a9883c" stroke-width="2"><circle cx="50" cy="66" r="20"/><circle cx="80" cy="44" r="20"/><circle cx="120" cy="44" r="20"/><circle cx="150" cy="66" r="20"/><ellipse cx="100" cy="124" rx="56" ry="50"/></g>${face(72,86,56,'#1530c4')}${name(100,162,12,'#1530c4')}</svg>`;
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="Jigsaw puzzle of ${esc(S.name)}"><rect x="26" y="30" width="148" height="148" rx="4" fill="${c.v}"/>${face(48,46,104,c.ink)}${name(100,168,14,c.ink)}<g stroke="#00000030" stroke-width="1.6" fill="none"><path d="M26 79h40q4-8 8 0h50q4 8 8 0h42M26 129h30q4 8 8 0h60q4-8 8 0h42M75 30v40q8 4 0 8v50q-8 4 0 8v42M125 30v30q-8 4 0 8v60q8 4 0 8v42"/></g><path d="M150 30h24v24q-8-4-12 4-12-4-12-12z" fill="#ffffff55"/></svg>`;
+};
+const ring=document.getElementById('ring'),grid=document.getElementById('grid'),now=document.getElementById('now');
+const N=P.length;
+const render=()=>{window.SN3D&&SN3D.update();
+ ring.innerHTML=P.map((p,k)=>`<div class="item" data-k="${k}"><div class="face">${art(p.id)}</div></div>`).join('');
+ grid.innerHTML=P.map((p,k)=>`<article class="card"><div class="pic">${art(p.id)}</div><div class="txt"><span class="tag">${p.tag}</span><h3>${p.n}</h3><p>${p.d}</p><div class="row"><span class="price">€${p.price}</span><a class="btn" href="#p-${p.id}">Personalise</a></div></div></article>`).join('');
+ place();
+};
+const place=()=>{window.SN3D&&SN3D.focus(S.i);const sp=innerWidth<900?120:210;
+ [...ring.children].forEach((el,k)=>{let d=((k-S.i)%N+N)%N;if(d>N/2)d-=N;const a=Math.abs(d);
+  el.style.transform=`translateX(${d*sp}px) translateZ(${-a*160}px) rotateY(${-d*32}deg)`;el.style.zIndex=10-a;el.style.opacity=a>2?0:1;
+  el.classList.toggle('far',d!==0);el.setAttribute('aria-hidden',d!==0);});
+ const p=P[((S.i%N)+N)%N];now.innerHTML=`${p.n}<small>€${p.price} · made to order</small>`;
+};
+const go=d=>{S.i+=d;place();};
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+const stage=document.querySelector('.stage');stage.tabIndex=0;
+stage.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(1);e.preventDefault();}if(e.key==='ArrowLeft'){go(-1);e.preventDefault();}});
+let sx=null;stage.addEventListener('pointerdown',e=>{sx=e.clientX;});
+stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(e.clientX<sx?1:-1);sx=null;});
+ring.addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const k=+it.dataset.k,cur=((S.i%N)+N)%N;let d=k-cur;if(d>N/2)d-=N;if(d<-N/2)d+=N;go(d);});
+
+const kinds=document.getElementById('kinds'),cols=document.getElementById('cols');
+const chips=()=>{
+ kinds.innerHTML=KINDS.map(k=>`<button class="chip" aria-pressed="${S.kind===k.id&&!S.photo}" data-kind="${k.id}"><svg width="22" height="22" aria-hidden="true"><use href="#${k.id}" width="22" height="22" style="color:currentColor"/></svg>${k.n}</button>`).join('');
+ cols.innerHTML=COLS.map((c,k)=>`<button class="chip" aria-pressed="${S.col===k}" data-col="${k}"><span class="dot" style="background:${c.v}" aria-hidden="true"></span>${c.n}</button>`).join('');
+};
+kinds.onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;S.kind=b.dataset.kind;S.photo=null;chips();render();};
+cols.onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;S.col=+b.dataset.col;chips();render();};
+let t;document.getElementById('pet').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{S.name=e.target.value.trim();render();},120);});
+document.getElementById('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(S.photo)URL.revokeObjectURL(S.photo);S.photo=URL.createObjectURL(f);document.getElementById('photonote').textContent='Showing your photo. Choose Dog or Cat to go back to the drawn portrait.';chips();render();});
+
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(place,150);});
+chips();render();
+window.SN={P,art,S,COLS};
+}
+</script>
+<script>
+/* shop kit: routes, cart, reviews, forms */
+window.KIT=function(S){
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat(S.locale,{style:'currency',currency:S.currency}).format(n);
+const store={get(k,d){try{const v=localStorage.getItem(S.slug+'-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(S.slug+'-'+k,JSON.stringify(v))}catch(e){}}};
+const byId=id=>S.products.find(p=>p.id===id);
+const rawArt=S.art;let uq=0;S.art=(p,o)=>{const u='u'+(++uq);return rawArt(p,o).replace(/id="([^"]+)"/g,'id="$1'+u+'"').replace(/url\(#([^)]+)\)/g,'url(#$1'+u+')');};
+const ICON={truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',ret:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',star:f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`};
+const stars=n=>`<span class="kstars" role="img" aria-label="${n} out of 5 stars">${[1,2,3,4,5].map(i=>ICON.star(i<=n)).join('')}</span>`;
+let cart=store.get('cart',[]);let lastRemoved=null;
+const saveCart=()=>{store.set('cart',cart);const n=cart.reduce((a,l)=>a+l.q,0);const c=$('#count');if(c)c.textContent=n;const b=$('#bag');if(b)b.setAttribute('aria-label',`Bag, ${n} item${n===1?'':'s'}`);};
+const toastEl=document.createElement('div');toastEl.id='ktoast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');document.body.appendChild(toastEl);
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3500);};
+const add=(id,opts,q=1)=>{const key=id+'|'+JSON.stringify(opts);const l=cart.find(x=>x.k===key);if(l)l.q+=q;else cart.push({k:key,id,o:opts,q});saveCart();toast(`${byId(id).name} added to your bag`);};
+const optText=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>`${k}: ${esc(v)}`).join(' · ');
+
+/* pages */
+const PAGES={thanks:1,shop:1,cart:1,contact:1,about:1,faq:1,shipping:1,returns:1,privacy:1,terms:1,reviews:1,track:1,account:1,'size-guide':1};
+const host=$('#kpages');
+const page=(title,crumb,body)=>`<div class="crumbs"><a href="#top">Home</a><span aria-hidden="true">/</span><span>${crumb||title}</span></div><h1 tabindex="-1">${title}</h1>${body}`;
+const field=(id,label,type,req,extra='',help='')=>`<div class="kfield"><label for="${id}">${label}${req?' <span class="req" aria-hidden="true">*</span>':''}</label>${type==='textarea'?`<textarea id="${id}" name="${id}" ${req?'required':''} aria-describedby="${id}-e ${help?id+'-h':''}" ${extra}></textarea>`:type==='select'?`<select id="${id}" name="${id}" ${req?'required':''} aria-describedby="${id}-e">${extra}</select>`:`<input id="${id}" name="${id}" type="${type}" ${req?'required':''} aria-describedby="${id}-e ${help?id+'-h':''}" ${extra}>`}${help?`<small id="${id}-h">${help}</small>`:''}<span class="kerr" id="${id}-e"></span></div>`;
+
+const R={
+shop(){const cats=['All',...new Set(S.products.map(p=>p.cat))];
+ return page('Shop all','Shop',`<p class="kmute">${S.products.length} pieces. ${esc(S.shopLead||'')}</p>
+ <div class="ktools"><div class="kfield"><label for="ksearch">Search</label><input id="ksearch" type="search" placeholder="${esc(S.searchHint||'Search')}" autocomplete="off"></div>
+ <div class="kfield"><label for="ksort">Sort by</label><select id="ksort"><option value="feat">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select></div></div>
+ <div class="kchips" role="group" aria-label="Filter by category">${cats.map((c,i)=>`<button class="kchip" data-cat="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join('')}</div>
+ <div class="kgrid" id="kgrid" style="margin-top:22px"></div>`);},
+cart(){return page('Your bag','Bag','<div id="kcart"></div>');},
+contact(){const c=S.pages.contact;return page('Contact us','Contact',`<div class="ktwo"><div><p class="kmute">${c.lead}</p>
+ <form class="kform" id="kcontact" novalidate><div id="ksum1"></div>${field('cname','Your name','text',1,'autocomplete="name"')}${field('cmail','Email','email',1,'autocomplete="email"','We reply to this address.')}
+ ${field('ctopic','What is it about?','select',1,'<option value="">Choose a topic</option>'+c.topics.map(t=>`<option>${esc(t)}</option>`).join(''))}${field('corder','Order number','text',0,'inputmode="numeric"','Optional, if it is about an order.')}${field('cmsg','Message','textarea',1)}
+ <button class="kbtn" type="submit">Send message</button></form><div id="kcdone" role="status"></div></div>
+ <div><h2 style="margin-top:0">Email us</h2><p><a href="mailto:${S.email}">${S.email}</a></p><h2>Quick answers</h2><ul>${S.pages.faq.slice(0,4).map(f=>`<li><a href="#faq">${esc(f[0])}</a></li>`).join('')}</ul><h2>Response time</h2><p class="kmute">${c.hours}</p></div></div>`);},
+about(){return page(S.pages.about.title,'About',S.pages.about.html);},
+faq(){return page('Frequently asked questions','FAQ',`<div class="kfaq">${S.pages.faq.map(f=>`<details><summary>${esc(f[0])}</summary><div class="kin">${f[1]}</div></details>`).join('')}</div><p class="knote">Still stuck? <a href="#contact">Contact us</a>.</p>`);},
+shipping(){return page('Shipping','Shipping',S.pages.shipping);},
+returns(){return page('Returns and refunds','Returns',S.pages.returns);},
+privacy(){return page('Privacy policy','Privacy',S.pages.privacy);},
+terms(){return page('Terms of sale','Terms',S.pages.terms);},
+'size-guide'(){return page('Size guide','Size guide',S.pages.sizeGuide||'<p>No size guide for this store.</p>');},
+reviews(){const all=S.products.flatMap(p=>store.get('rev-'+p.id,[]).map(r=>({...r,p})));
+ return page('Customer reviews','Reviews',all.length?`<div class="krlist">${all.map(r=>`<article>${stars(r.s)} <b>${esc(r.t)}</b><p class="kmute">${esc(r.n)} on <a href="#p-${r.p.id}">${esc(r.p.name)}</a></p><p>${esc(r.b)}</p></article>`).join('')}</div>`:`<div class="kempty"><p><b>No reviews yet.</b></p><p class="kmute">We're a new shop, so reviews will appear here as customers receive their orders. Bought something? Leave a review on its product page.</p><a class="kbtn" href="#shop">Browse the shop</a></div>`);},
+thanks(){cart=[];saveCart();return page('Thank you for your order','Order placed',`<p style="font-size:19px">Your payment went through and your order is on its way to being made and packed.</p><ul><li>You'll get a payment receipt from ${S.payName||'PayPal'} by email right away.</li><li>We'll email your tracking link as soon as your parcel ships (${S.shipWhen}).</li><li>Questions? Email <a href="mailto:${S.email}">${S.email}</a> with your name and order details.</li></ul><a class="kbtn" href="#shop" style="margin-top:12px">Keep browsing</a>`);},
+ track(){return page('Track your order','Track order',`<p>Your tracking link is emailed to you as soon as your parcel ships (${S.shipWhen}). Check your inbox and spam folder for it.</p><p>Can't find it? Email <a href="mailto:${S.email}?subject=${encodeURIComponent('Where is my order?')}">${S.email}</a> with the name and email you ordered with, and we'll reply within one working day with your tracking.</p><a class="kbtn" href="mailto:${S.email}?subject=${encodeURIComponent('Where is my order?')}">Email us about my order</a>`);},
+ trackOld(){return page('Track your order','Track order',`<p class="kmute">Enter the order number from your confirmation email and the email you ordered with.</p><form class="kform" id="ktrack" novalidate><div id="ksum2"></div>${field('tnum','Order number','text',1,'inputmode="numeric" autocomplete="off"')}${field('tmail','Email','email',1,'autocomplete="email"')}<button class="kbtn" type="submit">Find my order</button></form><div id="ktdone" role="status" style="margin-top:16px"></div><p class="knote">${S.trackNote}</p>`);},
+account(){return page('Your account','Account',`<div class="ktwo"><div><h2 style="margin-top:0">Sign in</h2><form class="kform" id="klogin" novalidate><div id="ksum3"></div>${field('lmail','Email','email',1,'autocomplete="email"')}<div class="kfield"><label for="lpass">Password <span class="req" aria-hidden="true">*</span></label><div style="display:flex;gap:8px"><input id="lpass" type="password" required autocomplete="current-password" aria-describedby="lpass-e" style="flex:1"><button type="button" class="kbtn ghost" id="lshow" aria-pressed="false">Show</button></div><span class="kerr" id="lpass-e"></span></div><button class="kbtn" type="submit">Sign in</button></form><div id="kldone" role="status" style="margin-top:12px"></div></div>
+ <div><h2 style="margin-top:0">New here?</h2><p class="kmute">Create an account at checkout to track orders, save addresses and get early access to new drops.</p><ul class="kmute"><li>Order history and tracking</li><li>Saved addresses for faster checkout</li><li>Early access and member offers</li></ul><a class="kbtn ghost" href="#track">Track an order without an account</a></div></div><p class="knote">${S.accountNote}</p>`);},
+};
+
+const product=p=>{const sel={};(p.options||[]).forEach(o=>{if(o.type==='color'||o.type==='select')sel[o.name]=o.values[0][0];});
+ const revs=store.get('rev-'+p.id,[]);const avg=revs.length?Math.round(revs.reduce((a,r)=>a+r.s,0)/revs.length):0;
+ const render=()=>{const opts=(p.options||[]).map(o=>{
+  if(o.type==='color')return `<div class="kopt"><div class="kl" id="o-${o.name}">${o.name} <span>${esc(sel[o.name])}</span></div><div class="kchips" role="group" aria-labelledby="o-${o.name}">${o.values.map(v=>`<button class="ksw" style="background:${v[1]}" aria-label="${esc(v[0])}" aria-pressed="${sel[o.name]===v[0]}" data-o="${o.name}" data-v="${esc(v[0])}"></button>`).join('')}</div></div>`;
+  if(o.type==='size'||o.type==='select')return `<div class="kopt"><div class="kl" id="o-${o.name}">${o.name} <span>${sel[o.name]?esc(sel[o.name]):(o.type==='size'?'Choose a size':'')}</span>${o.guide?'<a href="#size-guide">Size guide</a>':''}</div><div class="kchips" role="group" aria-labelledby="o-${o.name}">${o.values.map(v=>`<button class="kchip" aria-pressed="${sel[o.name]===v[0]}" data-o="${o.name}" data-v="${esc(v[0])}">${esc(v[0])}</button>`).join('')}</div></div>`;
+  return `<div class="kopt">${field('o-text','  '+o.name,'text',o.required,`maxlength="${o.max||20}" value="${esc(sel[o.name]||'')}" data-o="${o.name}"`,o.help||'')}</div>`;}).join('');
+  host.innerHTML=`<div class="crumbs"><a href="#top">Home</a><span aria-hidden="true">/</span><a href="#shop">Shop</a><span aria-hidden="true">/</span><span>${esc(p.name)}</span></div>
+  <div class="kprod"><div class="kgal">${S.art(p,sel)}</div><div>
+  ${p.badge?`<span class="kbadge">${esc(p.badge)}</span>`:''}<h1 tabindex="-1" style="margin-top:10px">${esc(p.name)}</h1>
+  <p style="margin:0">${revs.length?`${stars(avg)} <a href="#k-rev">${revs.length} review${revs.length===1?'':'s'}</a>`:'<a href="#k-rev" class="kmute">No reviews yet, be the first</a>'}</p>
+  <p class="kprice">${money(p.price)}</p><p class="kmute" style="margin:0 0 4px;font-size:14px">${S.priceNote}</p><p>${p.desc}</p>${opts}
+  <div class="kbuy"><div class="kqty" role="group" aria-label="Quantity"><button type="button" id="kqm" aria-label="Decrease quantity">−</button><span id="kq">1</span><button type="button" id="kqp" aria-label="Increase quantity">+</button></div><button class="kbtn" id="kadd" style="flex:1 1 220px" aria-describedby="kadde">Add to bag</button></div><div class="kerr" id="kadde" role="alert" style="color:var(--err,#c0392b);min-height:22px;margin-top:6px"></div>
+  <div class="ktrust"><div>${ICON.truck}${S.trust[0]}</div><div>${ICON.ret}${S.trust[1]}</div><div>${ICON.lock}${S.trust[2]}</div></div>
+  <div class="kacc"><details open><summary>Details</summary><div class="kin"><table>${(p.details||[]).map(d=>`<tr><th scope="row">${esc(d[0])}</th><td>${esc(d[1])}</td></tr>`).join('')}</table></div></details><details><summary>Shipping</summary><div class="kin">${S.shipShort}</div></details><details><summary>Returns</summary><div class="kin">${S.retShort}</div></details>${p.supplier?`<details><summary>Made by</summary><div class="kin">${p.supplier}</div></details>`:''}</div>
+  </div></div>
+  <section class="krev" id="k-rev" aria-labelledby="krh"><h2 id="krh">Reviews</h2>${revs.length?`<p>${stars(avg)} ${avg} out of 5, from ${revs.length} review${revs.length===1?'':'s'}</p><div class="krlist">${revs.map(r=>`<article>${stars(r.s)} <b>${esc(r.t)}</b><p class="kmute">${esc(r.n)} · ${esc(r.d)}</p><p>${esc(r.b)}</p></article>`).join('')}</div>`:`<div class="kempty"><p><b>No reviews yet.</b></p><p class="kmute">This piece is new to the shop. Reviews from real customers will show here.</p></div>`}
+  <h2>Write a review</h2><form class="kform" id="krevf" novalidate><div id="ksum4"></div><div class="kfield"><span style="font-weight:600" id="rsl">Your rating <span class="req" aria-hidden="true">*</span></span><div class="kstarpick" role="group" aria-labelledby="rsl">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-pressed="false" aria-label="${i} star${i>1?'s':''}">${ICON.star(0)}</button>`).join('')}</div><span class="kerr" id="rs-e"></span></div>${field('rname','Name','text',1,'autocomplete="given-name"')}${field('rtitle','Review title','text',1)}${field('rbody','Your review','textarea',1)}<button class="kbtn" type="submit">Post review</button></form></section>
+  <section style="margin-top:56px"><h2>You may also like</h2><div class="kgrid" id="krel"></div></section>`;
+  $('#krel').innerHTML=S.products.filter(x=>x.id!==p.id).slice(0,4).map(card).join('');
+ };
+ render();let q=1,rs=0;
+ host.onclick=e=>{const b=e.target.closest('[data-o]');if(b&&b.tagName==='BUTTON'){sel[b.dataset.o]=b.dataset.v;const y=scrollY;render();scrollTo(0,y);$('#kq').textContent=q;return;}
+  if(e.target.closest('#kqm')){q=Math.max(1,q-1);$('#kq').textContent=q;}
+  if(e.target.closest('#kqp')){q=Math.min(10,q+1);$('#kq').textContent=q;}
+  const st=e.target.closest('[data-s]');if(st){rs=+st.dataset.s;document.querySelectorAll('.kstarpick button').forEach(x=>{const on=+x.dataset.s<=rs;x.setAttribute('aria-pressed',+x.dataset.s===rs);x.innerHTML=ICON.star(on);});$('#rs-e').textContent='';}
+  if(e.target.closest('#kadd')){const miss=(p.options||[]).filter(o=>(o.type==='size'||o.required)&&!sel[o.name]);if(miss.length){$('#kadde').textContent=`Choose ${miss.map(o=>o.name.toLowerCase()).join(' and ')} to add this to your bag.`;return;}$('#kadde').textContent='';add(p.id,{...sel},q);}
+ };
+ host.oninput=e=>{const t=e.target.closest('input[data-o]');if(t){sel[t.dataset.o]=t.value.trim();$('.kgal').innerHTML=S.art(p,sel);const er=$('#o-text-e');if(er&&t.value.trim())er.textContent='';t.removeAttribute('aria-invalid');}};
+ host.onsubmit=e=>{if(e.target.id!=='krevf')return;e.preventDefault();const errs=[];if(!rs){$('#rs-e').textContent='Choose a star rating.';errs.push(['rs-e','Choose a star rating']);}
+  errs.push(...check([['rname','Enter your name.'],['rtitle','Give your review a short title.'],['rbody','Tell us what you thought.']]));
+  if(summary('#ksum4',errs))return;const list=store.get('rev-'+p.id,[]);list.unshift({s:rs,n:$('#rname').value.trim(),t:$('#rtitle').value.trim(),b:$('#rbody').value.trim(),d:new Date().toLocaleDateString(S.locale)});store.set('rev-'+p.id,list);product(p);toast('Thank you, your review is posted');};
+};
+const card=p=>`<a class="kcard" href="#p-${p.id}"><div class="kpic">${S.art(p,{})}</div><div class="ktx">${p.badge?`<span class="kbadge">${esc(p.badge)}</span>`:''}<b>${esc(p.name)}</b><span class="kmute" style="font-size:14px">${esc(p.cat)}</span><span class="kp">${money(p.price)}</span></div></a>`;
+
+const plain=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join(', ');
+const payPal=ship=>{const base=location.href.split('#')[0];const f=document.createElement('form');f.method='post';f.action='https://www.paypal.com/cgi-bin/webscr';f.acceptCharset='utf-8';
+ const add=(n,v)=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i);};
+ add('cmd','_cart');add('upload','1');add('business',S.paypal);add('currency_code',S.currency);add('charset','utf-8');add('no_shipping','2');add('rm','1');
+ add('return',base+'#thanks');add('cancel_return',base+'#cart');add('handling_cart',ship.toFixed(2));add('lc',S.locale.slice(3)||'US');
+ cart.forEach((l,i)=>{const p=byId(l.id),n=i+1,o=plain(l.o);add('item_name_'+n,(p.name+(o?' ('+o+')':'')).slice(0,127));add('item_number_'+n,p.code||p.id);add('amount_'+n,p.price.toFixed(2));add('quantity_'+n,l.q);});
+ document.body.appendChild(f);try{f.submit();}catch(e){$('#kchk').textContent='Checkout opens on the live site.';}};
+/* validation helpers */
+const check=list=>{const out=[];list.forEach(([id,msg,fn])=>{const el=$('#'+id);if(!el)return;const v=el.value.trim();const bad=fn?!fn(v):!v;el.setAttribute('aria-invalid',bad);$('#'+id+'-e').textContent=bad?msg:'';if(bad)out.push([id,msg]);});return out;};
+const summary=(sel,errs)=>{const box=$(sel);if(!errs.length){box.innerHTML='';return false;}box.innerHTML=`<div class="ksum" tabindex="-1"><b>There ${errs.length===1?'is a problem':'are '+errs.length+' problems'}</b><ul>${errs.map(e=>`<li><a href="#${e[0].replace('-e','')}" data-focus="${e[0].replace('-e','')}">${e[1]}</a></li>`).join('')}</ul></div>`;box.firstChild.focus();return true;};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-focus]');if(f){e.preventDefault();const el=document.getElementById(f.dataset.focus);if(el)el.focus();}});
+document.addEventListener('input',e=>{const el=e.target;if(el.getAttribute&&el.getAttribute('aria-invalid')==='true'&&el.value.trim()){el.setAttribute('aria-invalid','false');const er=document.getElementById(el.id+'-e');if(er)er.textContent='';}});
+const isMail=v=>/^\S+@\S+\.\S+$/.test(v);
+
+const wire=r=>{
+ if(r==='shop'){let cat='All';const draw=()=>{const q=$('#ksearch').value.trim().toLowerCase(),s=$('#ksort').value;let list=S.products.filter(p=>(cat==='All'||p.cat===cat)&&(!q||(p.name+' '+p.desc+' '+p.cat).toLowerCase().includes(q)));if(s==='lo')list=[...list].sort((a,b)=>a.price-b.price);if(s==='hi')list=[...list].sort((a,b)=>b.price-a.price);$('#kgrid').innerHTML=list.length?list.map(card).join(''):`<div class="kempty" style="grid-column:1/-1"><p><b>Nothing matches “${esc(q)}”.</b></p><button class="kbtn ghost" id="kclear">Clear search</button></div>`;};
+  let t;$('#ksearch').oninput=()=>{clearTimeout(t);t=setTimeout(draw,150);};$('#ksort').onchange=draw;
+  host.onclick=e=>{const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===c));draw();}if(e.target.closest('#kclear')){$('#ksearch').value='';draw();}};draw();}
+ if(r==='cart'){const draw=()=>{const sub=cart.reduce((a,l)=>a+byId(l.id).price*l.q,0);const ship=!cart.length?0:(S.freeShip&&sub>=S.freeShip?0:S.ship);
+  $('#kcart').innerHTML=(lastRemoved?`<div class="kundo" role="status"><span>${esc(byId(lastRemoved.id).name)} removed.</span><button class="krm" id="kundo">Undo</button></div>`:'')+(cart.length?`<div class="ktwo"><div>${cart.map((l,i)=>{const p=byId(l.id);return `<div class="kline"><a class="kpic" href="#p-${p.id}" aria-label="${esc(p.name)}">${S.art(p,l.o)}</a><div><b>${esc(p.name)}</b><div class="kmeta">${optText(l.o)}</div><div class="kmeta">${money(p.price)} each</div></div><div class="kend" style="display:grid;gap:6px;justify-items:end"><div class="kqty" role="group" aria-label="Quantity for ${esc(p.name)}"><button data-m="${i}" aria-label="Decrease">−</button><span>${l.q}</span><button data-p="${i}" aria-label="Increase">+</button></div><button class="krm" data-r="${i}">Remove</button></div></div>`;}).join('')}</div>
+  <aside class="ktot" aria-label="Order summary"><h2 style="margin:0 0 10px">Summary</h2><div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Shipping</span><span>${ship?money(ship):'Free'}</span></div>${S.freeShip?(sub<S.freeShip?`<p class="kmute" style="margin:8px 0 0;font-size:14px">Add ${money(S.freeShip-sub)} more for free shipping.</p><div class="kbar" aria-hidden="true"><i style="width:${Math.min(100,sub/S.freeShip*100)}%"></i></div>`:'<p class="kmute" style="font-size:14px">You have free shipping.</p>'):''}<div class="big"><span>Total</span><span>${money(sub+ship)}</span></div><button class="kbtn" id="kcheck" style="width:100%;margin-top:12px">Checkout with PayPal or card</button>${(cart.length===1&&S.stripe&&S.stripe[cart[0].id])?`<a class="kbtn ghost" style="width:100%;margin-top:8px" href="${S.stripe[cart[0].id]}">Pay by card with Stripe</a>`:''}<p class="knote" id="kchk">${S.checkoutNote}</p></aside></div>`:`<div class="kempty"><p><b>Your bag is empty.</b></p><p class="kmute">Find something you love and it will wait here.</p><a class="kbtn" href="#shop">Shop all</a></div>`);};
+  host.onclick=e=>{const m=e.target.closest('[data-m]'),pl=e.target.closest('[data-p]'),rm=e.target.closest('[data-r]');if(m){const l=cart[+m.dataset.m];l.q>1?l.q--:(lastRemoved=cart.splice(+m.dataset.m,1)[0]);}if(pl){cart[+pl.dataset.p].q=Math.min(10,cart[+pl.dataset.p].q+1);}if(rm){lastRemoved=cart.splice(+rm.dataset.r,1)[0];}if(e.target.closest('#kundo')&&lastRemoved){cart.push(lastRemoved);lastRemoved=null;}if(e.target.closest('#kcheck')){const sub=cart.reduce((a,l)=>a+byId(l.id).price*l.q,0);const ship=S.freeShip&&sub>=S.freeShip?0:S.ship;payPal(ship);return;}if(m||pl||rm||e.target.closest('#kundo')){saveCart();draw();}};draw();}
+ if(r==='contact'){host.onsubmit=e=>{e.preventDefault();const errs=check([['cname','Enter your name.'],['cmail','Enter an email address like name@example.com.',isMail],['ctopic','Choose a topic.'],['cmsg','Write your message.']]);if(summary('#ksum1',errs))return;const body=`Name: ${$('#cname').value.trim()}\nEmail: ${$('#cmail').value.trim()}\nOrder: ${$('#corder').value.trim()||'-'}\n\n${$('#cmsg').value.trim()}`;location.href=`mailto:${S.email}?subject=${encodeURIComponent(S.name+': '+$('#ctopic').value)}&body=${encodeURIComponent(body)}`;$('#kcdone').innerHTML=`<div class="kok"><b>Your email app should open with your message ready to send.</b><p class="kmute" style="margin:6px 0 0">If it didn't, email us directly at <a href="mailto:${S.email}">${S.email}</a>.</p></div>`;};}
+ if(r==='trackOld'){host.onsubmit=e=>{e.preventDefault();const errs=check([['tnum','Enter your order number.'],['tmail','Enter the email you ordered with.',isMail]]);if(summary('#ksum2',errs))return;$('#ktdone').innerHTML=`<div class="kok"><b>No order found with number ${esc($('#tnum').value.trim())}.</b><p class="kmute" style="margin:6px 0 0">Check the number in your confirmation email, or <a href="#contact">contact us</a> and we'll find it for you.</p></div>`;};}
+ if(r==='account'){$('#lshow').onclick=()=>{const p=$('#lpass'),on=p.type==='password';p.type=on?'text':'password';$('#lshow').textContent=on?'Hide':'Show';$('#lshow').setAttribute('aria-pressed',on);};
+  host.onsubmit=e=>{e.preventDefault();const errs=check([['lmail','Enter your email address.',isMail],['lpass','Enter your password.']]);if(summary('#ksum3',errs))return;$('#kldone').innerHTML=`<div class="kok"><b>We couldn't sign you in.</b><p class="kmute" style="margin:6px 0 0">No account exists for this email yet. Accounts are created at checkout. You can still <a href="#track">track an order</a>.</p></div>`;};}
+};
+
+/* router */
+const home=document.getElementById(S.homeId);
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));host.onclick=host.oninput=host.onsubmit=null;
+ let showPage=false;
+ if(h.startsWith('p-')&&byId(h.slice(2))){product(byId(h.slice(2)));showPage=true;}
+ else if(PAGES[h]&&(h!=='account'||S.accountMode==='login')&&(h!=='size-guide'||S.pages.sizeGuide)){host.innerHTML=R[h]();wire(h);showPage=true;}
+ host.hidden=!showPage;home.hidden=showPage;
+ document.querySelectorAll('.knav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
+ const nav=$('.knav');if(nav)nav.classList.remove('open');
+ if(showPage){scrollTo(0,0);const t=host.querySelector('h1');if(t)t.focus({preventScroll:true});}
+ else if(S.onHome)S.onHome(h);
+};
+addEventListener('hashchange',route);
+
+/* header + footer */
+const nav=$('#knav');if(nav){nav.classList.add('knav');nav.innerHTML=S.nav.map(n=>`<a href="#${n[0]}">${n[1]}</a>`).join('');
+ const mb=document.createElement('button');mb.className='kmenu';mb.setAttribute('aria-label','Menu');mb.setAttribute('aria-expanded','false');mb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';nav.parentNode.insertBefore(mb,nav);mb.onclick=()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);};
+ nav.parentNode.style.position='relative';}
+const bag=$('#bag');if(bag)bag.onclick=()=>{location.hash='cart';};
+const foot=$('#kfoot');if(foot){foot.className='kfoot';foot.innerHTML=`<div class="kcols"><div><b style="font-family:var(--fd);font-size:22px">${esc(S.name)}</b><p class="kmute" style="max-width:34ch">${S.footLead}</p><form id="knews" novalidate class="kform"><div class="kfield" style="margin-bottom:8px"><label for="nmail">Get ${S.newsOffer}</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nmail" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="nmail-e" style="flex:1 1 200px"><button class="kbtn" type="submit">Join</button></div><span class="kerr" id="nmail-e" role="status"></span></div></form></div>
+ <div><h3>Shop</h3><ul><li><a href="#shop">Shop all</a></li>${[...new Set(S.products.map(p=>p.cat))].map(c=>`<li><a href="#shop">${esc(c)}</a></li>`).join('')}<li><a href="#reviews">Reviews</a></li></ul></div>
+ <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="#shipping">Shipping</a></li><li><a href="#returns">Returns</a></li><li><a href="#track">Track order</a></li>${S.pages.sizeGuide?'<li><a href="#size-guide">Size guide</a></li>':''}<li><a href="#contact">Contact us</a></li></ul></div>
+ <div><h3>${esc(S.name)}</h3><ul><li><a href="#about">About us</a></li>${S.accountMode==='login'?'<li><a href="#account">Account</a></li>':''}<li><a href="#privacy">Privacy policy</a></li><li><a href="#terms">Terms of sale</a></li></ul></div></div>
+ <div class="kfine"><span>© 2026 ${esc(S.name)}. ${S.fine}</span><span class="kpay" aria-label="Payment methods">${S.pay.map(x=>`<span>${x}</span>`).join('')}</span></div>`;
+ $('#knews').onsubmit=e=>{e.preventDefault();const m=$('#nmail'),er=$('#nmail-e');if(!isMail(m.value.trim())){m.setAttribute('aria-invalid','true');er.textContent='Enter an email address like name@example.com.';m.focus();return;}m.setAttribute('aria-invalid','false');er.textContent='You’re on the list. Check your inbox for your code.';m.value='';};}
+saveCart();route();
+return {add,money,toast,go:h=>{location.hash=h;}};
+};
+
+</script>
+<script>
+{
+const SN=window.SN;
+const portrait={type:'select',name:'Portrait',values:[['Dog'],['Cat']]};
+const colour={type:'color',name:'Colour',values:SN.COLS.map(c=>[c.n,c.v])};
+const pet={type:'text',name:'Pet name',required:true,max:14,help:'Up to 14 letters, printed exactly as typed.'};
+const info={
+ blanket:{cat:'Blankets',options:[portrait,colour,pet],details:[['Product','Sublimated sherpa blanket'],['Size','127 × 152 cm (50″ × 60″)'],['Print side','Soft smooth side, full colour'],['Back','Sherpa fleece'],['Made','Printed to order']]},
+ hoodie:{cat:'Clothing',options:[{type:'size',name:'Size',values:[['S'],['M'],['L'],['XL'],['2XL']]},portrait,colour,pet],details:[['Product','Unisex premium hoodie with embroidery'],['Fit','Relaxed unisex; size down for a closer fit'],['Decoration','Portrait and name embroidered on the chest'],['Care','Wash cold inside out; do not iron the embroidery'],['Made','Embroidered to order']]},
+ mug:{cat:'Home',options:[portrait,colour,pet],details:[['Product','White glossy ceramic mug'],['Size','11 oz (325 ml)'],['Print','Both sides'],['Care','Dishwasher and microwave safe'],['Made','Printed to order']]},
+ ornament:{cat:'Christmas',options:[portrait,pet],details:[['Product','Metal ornament, pet paw shape'],['Finish','Glossy, printed both sides'],['Hanging','Ribbon included'],['Made','Printed to order']]},
+ puzzle:{cat:'Gifts',options:[{type:'select',name:'Pieces',values:[['252 pieces'],['520 pieces']]},portrait,colour,pet],details:[['Product','Jigsaw puzzle'],['Sizes','252 or 520 pieces'],['Finish','Semi-gloss, pressed chipboard'],['Packaging','Gift box'],['Made','Printed to order']]}
+};
+const products=SN.P.map(p=>({id:p.id,name:p.n,price:p.price,desc:p.d,badge:p.tag,cat:info[p.id].cat,options:info[p.id].options,details:info[p.id].details,supplier:'Made to order by our print partner Printful, in the production centre closest to you in Europe or the US.'}));
+const art=(p,sel)=>{const S=SN.S,keep={name:S.name,kind:S.kind,col:S.col};
+ if(sel['Pet name'])S.name=sel['Pet name'];if(sel.Portrait)S.kind=sel.Portrait==='Cat'?'cat':'dog';
+ if(sel.Colour){const i=SN.COLS.findIndex(c=>c.n===sel.Colour);if(i>=0)S.col=i;}
+ const out=SN.art(p.id);Object.assign(S,keep);return out;};
+const ship=`<p>Every piece is made to order for you, then shipped from our print partner's production centre closest to your address, in Europe or the United States.</p>
+<div class="kscroll"><table class="ktable"><thead><tr><th>Step</th><th>Time</th></tr></thead><tbody><tr><td>Making your piece</td><td>2–5 working days</td></tr><tr><td>Delivery in the EU and UK, after dispatch</td><td>Usually 3–7 working days</td></tr><tr><td>Delivery in the US, after dispatch</td><td>Usually 3–6 business days</td></tr></tbody></table></div>
+<h2>Cost</h2><div class="kscroll"><table class="ktable"><tbody><tr><td>Standard tracked shipping</td><td>€6.95</td></tr><tr><td>Orders over €75</td><td>Free</td></tr></tbody></table></div>
+<h2>Christmas</h2><p>Personalised gifts take longer than off-the-shelf ones. Order by early December for the best chance of Christmas delivery; we'll post exact cut-off dates here in November.</p>
+<p>The exact delivery estimate for your address is shown at checkout.</p>`;
+const ret=`<p>Because every piece is made just for you with your pet's name and portrait, personalised items can't be returned for a change of mind. This is allowed under EU consumer law for goods made to your specifications.</p>
+<h2>Our promise</h2><p>If anything arrives <b>damaged, misprinted or faulty</b>, send us a photo within 30 days of delivery and we'll remake it or refund you in full, at no cost.</p>
+<h2>Wrong size?</h2><p>For hoodies, check the size table on the product page before ordering. If we made a mistake with your size, we'll replace it free.</p>
+<h2>How to claim</h2><ol><li><a href="#contact">Contact us</a> with your order number and a photo.</li><li>We reply within one working day.</li><li>Your remake ships as soon as it's made, or your refund goes back to your original payment method.</li></ol>`;
+const privacy=`<p>This policy explains what personal data Snout &amp; Co. collects and why. We follow the EU General Data Protection Regulation (GDPR).</p><h2>What we collect</h2><ul><li>Your name, email and delivery address when you order.</li><li>Your pet's name and any photo you send us for your order.</li><li>Your email if you join our newsletter.</li></ul><h2>Your pet's photo</h2><p>Photos you preview on this site stay on your device and are never uploaded. A photo you send us for an order is used only to make that order and is deleted after 90 days.</p><h2>Who we share it with</h2><p>Only our print partner (to make and ship your order), the carrier and our payment provider. We never sell your data.</p><h2>Your rights</h2><p>Ask to see, correct or delete your data at any time by <a href="#contact">contacting us</a>.</p>`;
+const terms=`<p>These terms apply to every order placed with Snout &amp; Co.</p><h2>Personalisation</h2><p>We print names exactly as you type them, so please check spelling before you order. You're responsible for having the right to use any photo you send.</p><h2>Prices</h2><p>Prices are in euros. Shipping is added at checkout before you pay.</p><h2>Changes and cancellations</h2><p>Because production starts quickly, you can change or cancel an order within 2 hours of placing it. After that it's already being made.</p><h2>Returns</h2><p>See our <a href="#returns">returns policy</a>.</p>`;
+window.SHOP=KIT({paypal:'jonchodu@gmail.com',email:'jonchodu@gmail.com',payName:'PayPal',stripe:{},shipWhen:'made in 2–5 working days, then shipped',searchHint:'Search blankets, mugs, hoodies',slug:'snout',name:'Snout & Co.',currency:'EUR',locale:'en-IE',homeId:'khome',accountMode:'track',freeShip:75,ship:6.95,products,art,
+ nav:[['shop','Shop'],['about','How it works'],['faq','Help'],['contact','Contact'],['track','Track order']],
+ shopLead:'Every piece is personalised with your pet’s name and portrait.',
+ priceNote:'Personalisation included. Free shipping over €75.',
+ trust:['Made to order in 2–5 days','Free remake if misprinted','Secure checkout'],
+ shipShort:'Made in 2–5 working days, then usually 3–7 working days in Europe or 3–6 in the US. €6.95, free over €75. <a href="#shipping">Full shipping info</a>.',
+ retShort:'Personalised items can’t be returned for a change of mind, but anything damaged or misprinted is remade or refunded free. <a href="#returns">Returns policy</a>.',
+ checkoutNote:'Pay with PayPal or card (no account needed). Your pet\u2019s name goes with the order; reply to the receipt email to send a photo.',
+ checkoutLive:'Checkout opens when the shop goes live on Big Cartel. Your bag is saved on this device.',
+ contactLive:'The contact form connects to our inbox when the shop goes live. Until then, nothing has been sent.',
+ trackNote:'Order lookup connects to our order system when the shop goes live. Big Cartel shops don’t use customer accounts, so tracking works with your order number and email.',
+ footLead:'Personalised gifts with your pet’s name and face, made to order.',newsOffer:'10% off your first order',fine:'Prices in euros.',pay:['PayPal','Visa','Mastercard'],
+ pages:{
+  about:{title:'How it works',html:`<p>Snout &amp; Co. makes gifts with one subject: your pet. Every blanket, hoodie, mug, ornament and puzzle is made only after you order it, with their name and portrait.</p><h2>1. Personalise</h2><p>Type your pet's name and choose a portrait style and colour. You see your gift change live before you buy.</p><h2>2. Send a photo (optional)</h2><p>Want their real face? Reply to your order email with a clear photo. Good light and eye level work best.</p><h2>3. We make it</h2><p>Your piece is printed or embroidered in 2–5 working days at the production centre closest to you.</p><h2>4. Tracked delivery</h2><p>It ships with tracking, usually 3–7 working days in Europe or 3–6 in the US.</p><a class="kbtn" href="#shop">Start personalising</a>`},
+  faq:[['Can I use a photo of my own pet?','Yes. Preview a photo on the home page (it stays on your device), then reply to your order email with the photo you want us to use.'],
+   ['What makes a good pet photo?','Daylight, your pet’s face filling most of the frame, and the camera at their eye level. Avoid blurry or very dark photos.'],
+   ['Do you do pets other than dogs and cats?','Yes. Choose either portrait style and tell us about your rabbit, horse or parrot in your order notes or by <a href="#contact">contacting us</a>.'],
+   ['How long will my order take?','2–5 working days to make, then usually 3–7 working days in Europe or 3–6 in the US. See <a href="#shipping">shipping</a>.'],
+   ['Can I return a personalised gift?','Not for a change of mind, because it’s made just for you. If it arrives damaged or misprinted, we remake it or refund you. See <a href="#returns">returns</a>.'],
+   ['How do I wash the hoodie and blanket?','Machine wash cold, inside out, on a gentle cycle, and tumble dry low or hang to dry. Don’t iron over embroidery or print.'],
+   ['Is the mug dishwasher safe?','Yes, dishwasher and microwave safe.'],
+   ['When should I order for Christmas?','As early as you can. Order by early December for the best chance of Christmas delivery.']],
+  shipping:ship,returns:ret,privacy,terms,
+  contact:{lead:'Questions about a gift, a photo or an order? We’d love to hear about your pet too.',topics:['An order I placed','Sending my pet’s photo','Shipping and delivery','A damaged or misprinted item','Something else'],hours:'We reply within one working day, Monday to Friday.'}}
+});
+}
+
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const SN=window.SN,S=SN.S,P=SN.P,N=P.length;
+const canvas=document.getElementById('gl'),stage=canvas.parentElement;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=innerWidth<900;
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){stage.classList.add('nogl');throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+const camera=new THREE.PerspectiveCamera(32,1,.1,50);
+
+/* pet line art as Path2D (same drawings as the site's portraits) */
+const ART={dog:{s:['M28 30Q14 22 12 44q-1 14 10 18','M72 30Q86 22 88 44q1 14-10 18','M28 30q22-14 44 0q10 10 8 28q-2 22-30 26q-28-4-30-26q-2-18 8-28z','M44 62q6 5 12 0'],f:['M46 58h8l-4 4z'],dots:[[38,48],[62,48]]},
+ cat:{s:['M24 40L22 14l20 14q8-2 16 0l20-14-2 26q8 10 6 22q-4 24-32 26q-28-2-32-26q-2-12 6-22z','M36 50q4-4 8 0M56 50q4-4 8 0','M50 63q-3 5-8 4M50 63q3 5 8 4M30 60H14M30 66l-14 4M70 60h16M70 66l14 4'],f:['M47 60h6l-3 3z'],dots:[]}};
+let photoImg=null,photoSrc=null;
+const portrait=(g,cx,cy,r,ink)=>{if(photoImg){g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();const s=Math.max(2*r/photoImg.width,2*r/photoImg.height);g.drawImage(photoImg,cx-photoImg.width*s/2,cy-photoImg.height*s/2,photoImg.width*s,photoImg.height*s);g.restore();g.lineWidth=r*.06;g.strokeStyle=ink;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();return;}
+ const a=ART[S.kind]||ART.dog,k=2*r/100;g.save();g.translate(cx-r,cy-r);g.scale(k,k);g.lineWidth=4;g.lineCap='round';g.lineJoin='round';g.strokeStyle=ink;g.fillStyle=ink;
+ a.s.forEach(d=>g.stroke(new Path2D(d)));a.f.forEach(d=>g.fill(new Path2D(d)));a.dots.forEach(([x,y])=>{g.beginPath();g.arc(x,y,3,0,7);g.fill();});g.restore();};
+const fit=(g,txt,max,size)=>{let s=size;g.font=`800 ${s}px Syne, sans-serif`;while(g.measureText(txt).width>max&&s>10){s-=2;g.font=`800 ${s}px Syne, sans-serif`;}};
+const nm=()=>(S.name||'Your pet').toUpperCase();
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return {c,g:c.getContext('2d'),t};};
+const T={mug:mk(2048,768),blanket:mk(1024,1280),puzzle:mk(1024,1024),orn:mk(512,512)};
+const paint=()=>{const C=SN.COLS[S.col],bg=C.v,ink=C.ink;
+ {const {c,g}=T.mug;g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);[512,1536].forEach(x=>{portrait(g,x,300,210,'#1530c4');g.fillStyle='#1530c4';g.textAlign='center';fit(g,nm(),700,110);g.fillText(nm(),x,650);});}
+ {const {c,g}=T.blanket;g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.strokeStyle=ink;g.globalAlpha=.25;g.lineWidth=8;g.strokeRect(50,50,c.width-100,c.height-100);g.globalAlpha=1;portrait(g,512,560,330,ink);g.fillStyle=ink;g.textAlign='center';fit(g,nm(),860,150);g.fillText(nm(),512,1080);}
+ {const {c,g}=T.puzzle;g.fillStyle=bg;g.fillRect(0,0,1024,1024);portrait(g,512,450,310,ink);g.fillStyle=ink;g.textAlign='center';fit(g,nm(),820,120);g.fillText(nm(),512,920);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=4;for(let i=1;i<6;i++){const p=i*1024/6;g.beginPath();for(let y=0;y<=1024;y+=8){const x=p+Math.sin(y/1024*6*Math.PI)*14*(Math.floor(y/170)%2?1:-1)*(y%170>60&&y%170<110?1:.2);y?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.beginPath();for(let x=0;x<=1024;x+=8){const y=p+Math.sin(x/1024*6*Math.PI)*14*(Math.floor(x/170)%2?-1:1)*(x%170>60&&x%170<110?1:.2);x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+ {const {c,g}=T.orn;const gr=g.createRadialGradient(200,180,20,256,256,300);gr.addColorStop(0,'#fff7dc');gr.addColorStop(.6,'#ead38f');gr.addColorStop(1,'#b8974a');g.fillStyle=gr;g.fillRect(0,0,512,512);portrait(g,256,220,150,'#1530c4');g.fillStyle='#1530c4';g.textAlign='center';fit(g,nm(),400,64);g.fillText(nm(),256,450);}
+ Object.values(T).forEach(x=>x.t.needsUpdate=true);
+ hoodTex();};
+
+/* hoodie: the site's own hoodie art, rendered from SVG */
+const symbols=[...document.querySelectorAll('svg symbol')].reduce((o,s)=>(o[s.id]=s.innerHTML,o),{});
+const hoodC=document.createElement('canvas');hoodC.width=hoodC.height=1024;const hoodT=new THREE.CanvasTexture(hoodC);hoodT.colorSpace=THREE.SRGBColorSpace;
+const hoodTex=()=>{let svg=SN.art('hoodie').replace(/<use href="#(dog|cat)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="color:([^"]+)"\/>/g,(m,id,x,y,w,h,c)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 100 100" style="color:${c}">${symbols[id]}</svg>`).replace(/<image[^>]*\/>/g,'');
+ if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+ const img=new Image();img.onload=()=>{const g=hoodC.getContext('2d');g.clearRect(0,0,1024,1024);g.drawImage(img,0,0,1024,1024);hoodT.needsUpdate=true;};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);};
+
+/* studio */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const plinth=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.7,.22,96),new THREE.MeshStandardMaterial({color:'#f4f1ea',roughness:.55}));plinth.position.y=.11;plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.65,.025,8,160),new THREE.MeshStandardMaterial({color:'#ffd84d',emissive:'#ffd84d',emissiveIntensity:.6}));ring.rotation.x=Math.PI/2;ring.position.y=.2;scene.add(ring);
+scene.add(new THREE.HemisphereLight('#ffffff','#3a4fd8',1.1));
+const key=new THREE.DirectionalLight('#ffffff',2.4);key.position.set(3,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.radius=6;scene.add(key);
+const rim=new THREE.DirectionalLight('#ffd84d',1.6);rim.position.set(-5,4,-4);scene.add(rim);
+const table=new THREE.Group();table.position.y=.22;scene.add(table);
+const R=2.65,items={};
+const place=(obj,i)=>{const a=i/N*Math.PI*2;const holder=new THREE.Group();holder.position.set(Math.sin(a)*R,0,Math.cos(a)*R);holder.rotation.y=a;holder.add(obj);table.add(holder);obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.k=i;}});return holder;};
+P.forEach((p,i)=>{let o=new THREE.Group();
+ if(p.id==='mug'){const prof=[[0,0],[.42,0],[.45,.04],[.46,.12],[.46,1.0],[.43,1.0],[.43,.06],[0,.06]].map(v=>new THREE.Vector2(v[0],v[1]));
+  const body=new THREE.Mesh(new THREE.LatheGeometry(prof,96),new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.12,clearcoat:1,clearcoatRoughness:.05}));o.add(body);
+  const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.462,.462,.78,96,1,true),new THREE.MeshPhysicalMaterial({map:T.mug.t,roughness:.15,clearcoat:1,transparent:false}));wrap.position.y=.53;wrap.rotation.y=-Math.PI/2;o.add(wrap);
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,20,48,Math.PI*1.25),body.material);handle.position.set(.5,.52,0);handle.rotation.z=-Math.PI*.62;o.add(handle);
+  const coffee=new THREE.Mesh(new THREE.CircleGeometry(.43,48),new THREE.MeshStandardMaterial({color:'#3b2214',roughness:.2}));coffee.rotation.x=-Math.PI/2;coffee.position.y=.9;o.add(coffee);
+  o.scale.setScalar(1.15);o.rotation.y=-.5;}
+ else if(p.id==='ornament'){const gold=new THREE.MeshPhysicalMaterial({color:'#e7cf8a',metalness:1,roughness:.22,clearcoat:.6});
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.07,64),gold);pad.rotation.x=Math.PI/2;pad.position.y=1.0;o.add(pad);
+  [[-.56,1.52,.2],[-.21,1.74,.19],[.21,1.74,.19],[.56,1.52,.2]].forEach(([x,y,r])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.07,40),gold);t.rotation.x=Math.PI/2;t.position.set(x,y,0);o.add(t);});
+  const face=new THREE.Mesh(new THREE.CircleGeometry(.5,64),new THREE.MeshPhysicalMaterial({map:T.orn.t,metalness:.6,roughness:.3,clearcoat:1}));face.position.set(0,1.0,.037);o.add(face);
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,12,32),new THREE.MeshStandardMaterial({color:'#b3122a',roughness:.5}));rib.position.set(0,2.05,0);o.add(rib);
+  const str=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.9,8),rib.material);str.position.set(0,2.55,0);o.add(str);
+  o.userData.spin=true;o.position.y=-.15;}
+ else if(p.id==='puzzle'){const box=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,1.5),[new THREE.MeshStandardMaterial({color:'#e9e4da'}),new THREE.MeshStandardMaterial({color:'#e9e4da'}),new THREE.MeshStandardMaterial({map:T.puzzle.t,roughness:.45}),new THREE.MeshStandardMaterial({color:'#e9e4da'}),new THREE.MeshStandardMaterial({color:'#e9e4da'}),new THREE.MeshStandardMaterial({color:'#e9e4da'})]);
+  box.rotation.x=1.15;box.position.set(0,.78,0);o.add(box);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.9,.06,.4),new THREE.MeshStandardMaterial({color:'#c9a36a',roughness:.8}));st.position.set(0,.05,-.25);o.add(st);
+  for(let k=0;k<3;k++){const pc=new THREE.Mesh(new THREE.BoxGeometry(.24,.03,.24),new THREE.MeshStandardMaterial({color:SN.COLS[S.col].v}));pc.position.set(-.55+k*.42,.03,.55+Math.sin(k)*.1);pc.rotation.y=k*.7;o.add(pc);o.userData['pc'+k]=pc;}}
+ else if(p.id==='blanket'){const g=new THREE.PlaneGeometry(1.5,1.9,30,38);g.userData.base=g.attributes.position.array.slice();
+  const cloth=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:T.blanket.t,roughness:.95,side:THREE.FrontSide}));cloth.position.y=1.2;o.add(cloth);o.userData.cloth=cloth;const backM=new THREE.MeshStandardMaterial({color:'#f2ede4',roughness:1,side:THREE.BackSide});const bk=new THREE.Mesh(g,backM);bk.position.y=1.2;o.add(bk);o.userData.backM=backM;
+  const wood=new THREE.MeshStandardMaterial({color:'#b08250',roughness:.7});const rod=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.75,16),wood);rod.rotation.z=Math.PI/2;rod.position.y=2.17;o.add(rod);
+  [-1,1].forEach(s=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.25,12),wood);leg.position.set(s*.85,1.1,-.12);leg.rotation.x=.06;o.add(leg);});}
+ else {const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),new THREE.MeshStandardMaterial({map:hoodT,transparent:true,alphaTest:.5,roughness:.9,side:THREE.DoubleSide}));m.position.y=1.15;o.add(m);o.userData.hood=m;
+  const hanger=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,8,24,Math.PI*1.3),new THREE.MeshStandardMaterial({color:'#c9ced6',metalness:1,roughness:.3}));hanger.position.y=2.2;o.add(hanger);}
+ items[p.id]=place(o,i);});
+
+/* camera + interaction */
+let target=0,rot=0,mx=0,my=0;
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(9,9);
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);mx=ptr.x;my=ptr.y;});
+canvas.addEventListener('pointerleave',()=>{ptr.set(9,9);canvas.style.cursor='';});
+let hov=-1;canvas.addEventListener('click',()=>{if(hov<0)return;const cur=((S.i%N)+N)%N;if(hov===cur){location.hash='p-'+P[hov].id;return;}let d=hov-cur;if(d>N/2)d-=N;if(d<-N/2)d+=N;document.getElementById(d>0?'next':'prev');for(let k=0;k<Math.abs(d);k++)document.getElementById(d>0?'next':'prev').click();});
+const size=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<520?40:32;camera.updateProjectionMatrix();};
+new ResizeObserver(size).observe(canvas);size();
+window.SN3D={update(){if(S.photo!==photoSrc){photoSrc=S.photo;if(S.photo){const im=new Image();im.onload=()=>{photoImg=im;paint();};im.src=S.photo;}else{photoImg=null;}}paint();
+  const pz=items.puzzle;if(pz)pz.children[0].traverse(o=>{});Object.keys(items.puzzle.children[0].userData).filter(k=>k.startsWith('pc')).forEach(k=>items.puzzle.children[0].userData[k].material.color.set(SN.COLS[S.col].v));},
+ focus(i){target=i;}};
+const t0=performance.now();let last=0;
+function tick(){const t=(performance.now()-t0)/1000,dt=Math.min(.1,t-last);last=t;
+ const want=-target/N*Math.PI*2;rot+=(want-rot)*(still?1:1-Math.exp(-dt*5));table.rotation.y=rot+(still?0:Math.sin(t*.3)*.04);
+ camera.position.set(mx*.35,(small?2.9:2.55)-my*.2,small?10.2:8.9);camera.lookAt(0,1.0,.6);
+ ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(table.children,true)[0];hov=hit?hit.object.userData.k??-1:-1;canvas.style.cursor=hov>=0?'pointer':'';
+ const orn=items.ornament.children[0];if(!still)orn.rotation.y=Math.sin(t*.9)*.6;
+ const cl=items.blanket.children[0].userData.cloth;if(cl&&!still){const pos=cl.geometry.attributes.position,b=cl.geometry.userData.base;for(let v=0;v<pos.count;v++){const bx=b[v*3],by=b[v*3+1],d=(.95-by)/1.9;pos.array[v*3+2]=Math.sin(bx*3+t*1.4)*.05*d*d*2+Math.sin(by*4-t*2)*.03*d;}pos.needsUpdate=true;cl.geometry.computeVertexNormals();}
+ const hd=items.hoodie.children[0].userData.hood;if(hd&&!still)hd.rotation.z=Math.sin(t*.8)*.03;
+ renderer.render(scene,camera);requestAnimationFrame(tick);}
+window.SN3D.update();window.SN3D.focus(((S.i%N)+N)%N);tick();
+
+</script>
+</body>
+</html>
